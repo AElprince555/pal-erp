@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+    /* --default makes it the first thing people see */
+    /* --prefersdark handles system dark mode automatically */
+    themes: all;
+}/* Any custom CSS below this line */
