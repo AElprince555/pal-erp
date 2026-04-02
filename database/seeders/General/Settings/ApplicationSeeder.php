@@ -1114,44 +1114,6 @@ class ApplicationSeeder extends Seeder
                 'description' => ['ar' => 'متابعة سجلات الفواتير وحالات سدادها وأرشفتها إلكترونياً.', 'en' => 'Track invoice records, payment statuses, and electronic archiving.']
             ],
             [
-                'suffix' => 'APP',
-                'sort_order' => 5,
-                'icon' => 'shield-check',
-                'name' => ['ar' => 'اعتماد الفواتير', 'en' => 'Invoice Approvals'],
-                'description' => ['ar' => 'مراجعة واعتماد الفواتير مالياً تمهيداً لترحيلها للحسابات العامة.', 'en' => 'Review and approve invoices financially for GL posting.']
-            ],
-        ]);
-        // 5. فواتير المشتريات (PUR_INV)
-        $seedLayer('PUR_INV', [
-            [
-                'suffix' => 'ENT',
-                'sort_order' => 1,
-                'icon' => 'document-duplicate',
-                'name' => ['ar' => 'تسجيل فاتورة مشتريات', 'en' => 'Purchase Invoice Entry'],
-                'description' => ['ar' => 'تسجيل فواتير الموردين ومطابقتها مع أوامر الشراء وإشعارات الاستلام.', 'en' => 'Record vendor invoices and match them with POs and GRNs.']
-            ],
-            [
-                'suffix' => 'MTCH',
-                'sort_order' => 2,
-                'icon' => 'scale',
-                'name' => ['ar' => 'نظام مطابقة الفواتير', 'en' => 'Invoice Matching'],
-                'description' => ['ar' => 'التحقق من صحة الفاتورة بمقارنتها بالكميات المستلمة والأسعار المتعاقد عليها.', 'en' => 'Verify invoice accuracy by comparing it to received quantities and contracted prices.']
-            ],
-            [
-                'suffix' => 'EXP',
-                'sort_order' => 3,
-                'icon' => 'plus-circle',
-                'name' => ['ar' => 'تكاليف إضافية (Landed Costs)', 'en' => 'Landed Costs'],
-                'description' => ['ar' => 'توزيع مصاريف الشحن والجمارك على تكلفة الأصناف المشتراة.', 'en' => 'Allocate shipping and customs expenses to the cost of purchased items.']
-            ],
-            [
-                'suffix' => 'MNG',
-                'sort_order' => 4,
-                'icon' => 'list-bullet',
-                'name' => ['ar' => 'إدارة الفواتير والأرشفة', 'en' => 'Invoice Management'],
-                'description' => ['ar' => 'متابعة سجلات الفواتير وحالات سدادها وأرشفتها إلكترونياً.', 'en' => 'Track invoice records, payment statuses, and electronic archiving.']
-            ],
-            [
                 'suffix' => 'SET',
                 'sort_order' => 5,
                 'icon' => 'adjustments-vertical',
@@ -1459,44 +1421,6 @@ class ApplicationSeeder extends Seeder
                 'icon' => 'cog-8-tooth',
                 'name' => ['ar' => 'إعدادات الفواتير', 'en' => 'Invoice Settings'],
                 'description' => ['ar' => 'ضبط قوالب الطباعة، الضرائب، والتسلسل الرقمي للفواتير.', 'en' => 'Configure print templates, taxes, and invoice numbering sequences.']
-            ],
-        ]);
-        // 5. تحصيل المقبوضات والديون (SAL_COL)
-        $seedLayer('SAL_COL', [
-            [
-                'suffix' => 'RCP',
-                'sort_order' => 1,
-                'icon' => 'banknotes',
-                'name' => ['ar' => 'سندات القبض', 'en' => 'Receipt Vouchers'],
-                'description' => ['ar' => 'إصدار سندات استلام المبالغ المالية من العملاء بمختلف طرق الدفع.', 'en' => 'Issue payment receipt vouchers from customers via various methods.']
-            ],
-            [
-                'suffix' => 'AGN',
-                'sort_order' => 2,
-                'icon' => 'chart-bar-square',
-                'name' => ['ar' => 'أعمار الديون', 'en' => 'AR Aging Report'],
-                'description' => ['ar' => 'تحليل مديونيات العملاء المتأخرة وتصنيفها حسب فترات التأخير.', 'en' => 'Analyze overdue customer debts and classify them by aging periods.']
-            ],
-            [
-                'suffix' => 'REM',
-                'sort_order' => 3,
-                'icon' => 'bell-alert',
-                'name' => ['ar' => 'مطالبات التحصيل', 'en' => 'Collection Reminders'],
-                'description' => ['ar' => 'إدارة وإرسال إخطارات السداد للعملاء المتأخرين آلياً.', 'en' => 'Manage and send payment notifications to overdue customers automatically.']
-            ],
-            [
-                'suffix' => 'STL',
-                'sort_order' => 4,
-                'icon' => 'scale',
-                'name' => ['ar' => 'تسوية الحسابات', 'en' => 'Account Settlement'],
-                'description' => ['ar' => 'إجراء التسويات المالية والخصومات الممنوحة على أرصدة العملاء.', 'en' => 'Perform financial settlements and discounts on customer balances.']
-            ],
-            [
-                'suffix' => 'STMT',
-                'sort_order' => 5,
-                'icon' => 'document-chart-bar',
-                'name' => ['ar' => 'كشف حساب عميل', 'en' => 'Customer Statement'],
-                'description' => ['ar' => 'عرض تقرير مفصل بحركة العميل المالية والأرصدة المتبقية.', 'en' => 'View detailed customer financial statements and remaining balances.']
             ],
         ]);
         // 5. تحصيل المقبوضات والديون (SAL_COL)
