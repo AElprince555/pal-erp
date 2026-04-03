@@ -1,6 +1,36 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-    /* --default makes it the first thing people see */
-    /* --prefersdark handles system dark mode automatically */
-    themes: all;
-}/* Any custom CSS below this line */
+    themes: palestine, bumblebee, emerald;
+}
+
+@theme {
+    /* الوان علم فلسطين بنظام oklch - اتأكد من الأقواس */
+    --color-primary: oklch(35% 0.15 150);
+    --color-primary-content: oklch(100% 0 0);
+
+    --color-secondary: oklch(0% 0 0);
+    --color-secondary-content: oklch(100% 0 0);
+
+    --color-accent: oklch(45% 0.2 25);
+    --color-accent-content: oklch(100% 0 0);
+
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(98% 0 0);
+    --color-base-300: oklch(95% 0 0);
+    --color-base-content: oklch(0% 0 0);
+}
+
+/* تعريف ثيم فلسطين لـ DaisyUI */
+[data-theme="palestine"] {
+    --p: 35% 0.15 150;  /* Primary */
+    --s: 0% 0 0;        /* Secondary */
+    --a: 45% 0.2 25;    /* Accent */
+    --b1: 100% 0 0;     /* Base 100 */
+    --bc: 0% 0 0;       /* Base Content */
+}
+
+@layer components {
+    .sidebar-black {
+        @apply bg-secondary text-secondary-content border-l border-base-300 shadow-xl;
+    }
+}
