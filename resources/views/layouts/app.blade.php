@@ -19,11 +19,15 @@
             <input id="my-drawer-4" type="checkbox" class="drawer-toggle" />
             <div class="drawer-content flex flex-col bg-base-100">
                 <x-layouts.nav />
+                @isset($breadcrumbItems)
+                    <x-layouts.breadcrumb :breadcrumb-items="$breadcrumbItems"/>
+                @endisset
                 <x-layouts.main>
                     {{$slot}}
                 </x-layouts.main>
             </div>
             <x-layouts.sidebar />
         </div>
+        <livewire:quick-switcher />
     </body>
 </html>
