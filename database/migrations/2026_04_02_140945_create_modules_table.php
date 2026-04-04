@@ -41,6 +41,7 @@ return new class extends Migration
             $table->json('settings')->nullable(); // هنا هنحط الـ Badges والـ Mapping
             $table->string('permission_key')->nullable();
             $table->json('metadata')->nullable();
+            $table->index(['parent_id', 'sort_order', 'is_active']);
             $table->timestamps();
         });
     }

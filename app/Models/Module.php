@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Translatable\HasTranslations;
 
 class Module extends Model
@@ -42,7 +43,41 @@ class Module extends Model
         'level'          => 'integer',
         'sort_order'     => 'integer',
     ];
+    public static function getByCodeCached($code)
+    {
+        $code = strtoupper($code);
+        $locale = app()->getLocale();
 
+        // تكييش الموديول لمدة يوم كامل
+        return \Illuminate\Support\Facades\Cache::remember("module_obj_{$code}_{$locale}", 86400, function () use ($code) {
+            return self::where('code', $code)->first();
+        });
+    }
+    // دالة بناء الـ Breadcrumbs من الكاش
+    public static function getBreadcrumbsByCode($fullCode)
+    {
+        $locale = app()->getLocale();
+        $cacheKey = "bc_tree_v21_" . md5($fullCode) . "_" . $locale;
+
+        return Cache::remember($cacheKey, 86400, function () use ($fullCode) {
+            $parts = explode('_', $fullCode);
+            $codes = []; $temp = "";
+            foreach ($parts as $part) {
+                $temp .= ($temp == "" ? "" : "_") . $part;
+                $codes[] = $temp;
+            }
+
+            return self::whereIn('code', $codes)
+                ->select(['code', 'name', 'icon'])
+                ->orderByRaw('LENGTH(code) ASC')
+                ->get()
+                ->map(fn($m) => [
+                    'code' => $m->code,
+                    'name' => (string) $m->name,
+                    'icon' => $m->icon
+                ])->toArray();
+        });
+    }
     /**
      * Boot Method: لحساب الـ Level تلقائياً عند الحفظ أو التعديل
      */
@@ -50,15 +85,37 @@ class Module extends Model
     {
         parent::boot();
 
+        // 1. منطق حساب الـ Level قبل الحفظ
         static::saving(function ($module) {
             if ($module->parent_id) {
-                // جلب مستوى الأب وزيادة 1
                 $parent = self::find($module->parent_id);
                 $module->level = $parent ? $parent->level + 1 : 1;
             } else {
                 $module->level = 1;
             }
         });
+
+        // 2. منطق تطهير الكاش بعد الحفظ أو الحذف
+        $clearCache = function ($module) {
+            $locales = ['ar', 'en'];
+            foreach ($locales as $lang) {
+                // مسح كاش الموديول نفسه
+                Cache::forget("module_array_{$module->code}_{$lang}");
+                Cache::forget("mod_v17_{$module->code}_{$lang}");
+                Cache::forget("side_unit_arr_{$module->code}_{$lang}");
+
+                // مسح كاش الأبناء (السايد بار والمنطقة الرئيسية)
+                if ($module->parent_id) {
+                    Cache::forget("sidebar_menu_v18_{$module->parent_id}_{$lang}");
+                    Cache::forget("items_v17_{$module->parent_id}_{$lang}");
+                }
+            }
+            // مسح مفاتيح الـ Breadcrumbs (يفضل مسحها بالكامل عند أي تغيير في الهيكل)
+            // إذا كان النظام كبير جداً، يمكن استخدام Cache Tags
+        };
+
+        static::saved($clearCache);
+        static::deleted($clearCache);
     }
 
     /*
@@ -143,5 +200,34 @@ class Module extends Model
         }
 
         return $path->implode(' / ');
+    }
+    // هذا الـ Accessor سيجعل {{ $item->name }} تعيد النص باللغة الحالية تلقائياً
+    // داخل كلاس Module في ملف app/Models/Module.php
+
+    // استبدل دالة getNameAttribute في ملف Module.php بهذا الكود:
+    public function getNameAttribute($value)
+    {
+        // 1. إذا كانت القيمة نص JSON (String)، نفكها
+        $translations = is_string($value) ? json_decode($value, true) : $value;
+
+        // 2. إذا لم تكن مصفوفة أصلاً، نرجع القيمة كما هي (أو الكود)
+        if (!is_array($translations)) return $value ?? $this->code;
+
+        // 3. اختيار اللغة الحالية
+        $locale = app()->getLocale();
+
+        // نرجع اللغة الحالية، أو الإنجليزية، أو أول لغة متاحة، أو الكود
+        return $translations[$locale]
+            ?? ($translations['en']
+                ?? ($translations['ar']
+                    ?? (reset($translations) ?: $this->code)));
+    }
+
+    public function getDescriptionAttribute($value)
+    {
+        if (!$value) return '';
+        $desc = is_string($value) ? json_decode($value, true) : $value;
+        if (!is_array($desc)) return $value;
+        return $desc[app()->getLocale()] ?? ($desc['en'] ?? ($desc['ar'] ?? ''));
     }
 }
