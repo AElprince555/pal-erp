@@ -1,3 +1,7 @@
+@php
+    $hideSidebar = $hideSidebar ?? false;
+    $breadcrumbItems = $breadcrumbItems ?? [];
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="palestine">
     <head>
@@ -15,18 +19,26 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-base-100 font-sans antialiased text-base-content overflow-x-hidden">
-        <div class="drawer lg:drawer-open">
+        {{-- النقطة دي مهمة: الكلاس lg:drawer-open لازم يختفي لو hideSidebar بـ true --}}
+        <div class="drawer {{ $hideSidebar ? '' : 'lg:drawer-open' }}">
             <input id="my-drawer-4" type="checkbox" class="drawer-toggle" />
-            <div class="drawer-content flex flex-col bg-base-100">
+
+            <div class="drawer-content flex flex-col bg-base-100 min-h-screen">
                 <x-layouts.nav />
-                @isset($breadcrumbItems)
+
+                {{-- تمرير الـ Breadcrumbs للـ component بتاعها --}}
+                @if(!empty($breadcrumbItems))
                     <x-layouts.breadcrumb :breadcrumb-items="$breadcrumbItems"/>
-                @endisset
+                @endif
+
                 <x-layouts.main>
                     {{$slot}}
                 </x-layouts.main>
             </div>
-            <x-layouts.sidebar />
+            {{-- استدعاء السايد بار كـ Livewire --}}
+            @if(!$hideSidebar)
+                <livewire:layouts.sidebar />
+            @endif
         </div>
         <livewire:quick-switcher />
     </body>

@@ -18,10 +18,27 @@
                   : 'text-base-content/60 hover:bg-base-200 hover:text-base-content border border-transparent'
                }}">
 
-                {{-- الكود الصغير يظهر فقط عند الحوم (Hover) أو بشكل خافت --}}
-                <span class="opacity-40 group-hover:opacity-100 transition-opacity text-[10px] font-mono">
-                    {{ explode('_', $item->code)[$loop->index] }}
-                </span>
+                {{-- عرض الأيقونة بدلاً من الكود --}}
+                @php
+                    // التأكد من وجود الأيقونة، وإذا لم تكن موجودة نستخدم أيقونة افتراضية
+                    $iconName = isset($item->icon) && !empty($item->icon)
+                        ? $item->icon
+                        : 'o-folder'; // أيقونة افتراضية
+
+                    // إزالة 'heroicon-' لو كانت موجودة بالغلط في الداتابيز
+                    $iconName = str_replace('heroicon-', '', $iconName);
+
+                    // إضافة 'o-' لو مش موجودة
+                    if (!str_starts_with($iconName, 'o-') && !str_starts_with($iconName, 's-')) {
+                        $iconName = 'o-' . $iconName;
+                    }
+                @endphp
+
+                {{-- استدعاء الأيقونة ديناميكياً --}}
+                <x-dynamic-component
+                    :component="'heroicon-' . $iconName"
+                    class="size-4 opacity-50 group-hover:opacity-100 transition-opacity"
+                />
 
                 {{-- الاسم المترجم --}}
                 <span>{{ $item->name }}</span>

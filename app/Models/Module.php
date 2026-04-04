@@ -10,59 +10,53 @@ use Spatie\Translatable\HasTranslations;
 class Module extends Model
 {
     use HasTranslations;
+
+    // الحقول القابلة للترجمة باستخدام Spatie
     public array $translatable = ['name', 'description'];
+
     protected $fillable = [
         'parent_id',
         'code',
         'name',
         'description',
         'level',
-        'type',
+        'type',           // folder, app, mix
         'icon',
         'route',
         'sort_order',
         'is_active',
-        'settings'
+        'settings',
+        'permission_key', // للربط مع هيكل الـ HR والصلاحيات
+        'metadata'        // للبحث في الـ Transactions وغيرها
     ];
 
     /**
-     * تحويل الحقول تلقائياً (Casting)
+     * تحويل الحقول تلقائياً (Casting) لضمان التعامل مع الـ JSON كـ Arrays
      */
     protected $casts = [
-        'name'        => 'array',
-        'description' => 'array',
-        'settings'    => 'array',
-        'is_active'   => 'boolean',
-        'level'       => 'integer',
-        'sort_order'  => 'integer',
+        'name'           => 'array',
+        'description'    => 'array',
+        'settings'       => 'array',
+        'metadata'       => 'array',
+        'is_active'      => 'boolean',
+        'level'          => 'integer',
+        'sort_order'     => 'integer',
     ];
 
     /**
-     * Boot Method: المحرك الذكي لحساب الـ Levels تلقائياً
+     * Boot Method: لحساب الـ Level تلقائياً عند الحفظ أو التعديل
      */
     protected static function boot(): void
     {
         parent::boot();
 
-        // قبل الحفظ لأول مرة: حدد المستوى بناءً على الأب
-        static::creating(function ($module) {
+        static::saving(function ($module) {
             if ($module->parent_id) {
+                // جلب مستوى الأب وزيادة 1
                 $parent = self::find($module->parent_id);
                 $module->level = $parent ? $parent->level + 1 : 1;
             } else {
                 $module->level = 1;
-            }
-        });
-
-        // عند التعديل: لو تم نقل الموديول لأب آخر، حدث المستوى
-        static::updating(function ($module) {
-            if ($module->isDirty('parent_id')) {
-                if ($module->parent_id) {
-                    $parent = self::find($module->parent_id);
-                    $module->level = $parent ? $parent->level + 1 : 1;
-                } else {
-                    $module->level = 1;
-                }
             }
         });
     }
@@ -74,7 +68,7 @@ class Module extends Model
     */
 
     /**
-     * علاقة الأب (المستوى الأعلى مباشرة)
+     * علاقة الأب (المستوى الأعلى)
      */
     public function parent(): BelongsTo
     {
@@ -82,7 +76,7 @@ class Module extends Model
     }
 
     /**
-     * علاقة الأبناء (المستويات الأدنى مباشرة)
+     * علاقة الأبناء (المستويات الأدنى)
      */
     public function children(): HasMany
     {
@@ -90,7 +84,7 @@ class Module extends Model
     }
 
     /**
-     * علاقة الأحفاد (كل المستويات بالأسفل - Recursive)
+     * جلب شجرة الأبناء بالكامل (Recursive)
      */
     public function allChildren(): HasMany
     {
@@ -108,11 +102,6 @@ class Module extends Model
         return $query->where('is_active', true);
     }
 
-    public function scopeByLevel($query, $level)
-    {
-        return $query->where('level', $level);
-    }
-
     public function scopeRoots($query)
     {
         return $query->whereNull('parent_id');
@@ -120,17 +109,39 @@ class Module extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | الوصول المخصص (Accessors)
+    | دوال مساعدة (Helpers) للـ ModuleExplorer
     |--------------------------------------------------------------------------
     */
 
     /**
-     * جلب الاسم بناءً على لغة النظام الحالية
-     * استخدامه: $module->display_name
+     * هل الموديول يعمل كمجلد؟ (يحتوي على أبناء)
      */
-    public function getDisplayNameAttribute()
+    public function isFolder(): bool
     {
-        $locale = app()->getLocale();
-        return $this->name[$locale] ?? ($this->name['en'] ?? 'No Name');
+        return in_array($this->type, ['folder', 'mix']);
+    }
+
+    /**
+     * هل الموديول عبارة عن شاشة تطبيق؟
+     */
+    public function isApp(): bool
+    {
+        return in_array($this->type, ['app', 'mix']);
+    }
+
+    /**
+     * الحصول على المسار الكامل (لأغراض الـ Breadcrumbs أو الـ Debugging)
+     */
+    public function getPathCodes()
+    {
+        $path = collect([$this->code]);
+        $parent = $this->parent;
+
+        while ($parent) {
+            $path->prepend($parent->code);
+            $parent = $parent->parent;
+        }
+
+        return $path->implode(' / ');
     }
 }

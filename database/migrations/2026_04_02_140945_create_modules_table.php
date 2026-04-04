@@ -16,12 +16,13 @@ return new class extends Migration
             // الربط الشجري مع قيود الحماية اللي طلبتها
             $table->foreignId('parent_id')
                 ->nullable()
+                ->index()
                 ->constrained('modules')
                 ->cascadeOnUpdate()    // لو غيرت ID الأب، الأبناء يتحدثوا آلياً
                 ->restrictOnDelete();  // يمنع حذف الأب لو لسه عنده أبناء (أمان عالي)
 
             // الكود التعريفي (مثل: FIN_GL)
-            $table->string('code')->unique();
+            $table->index('code')->unique();
 
             // الاسم والوصف (JSON لدعم اللغات)
             $table->json('name');
@@ -29,16 +30,17 @@ return new class extends Migration
 
             // التحكم الديناميكي في العرض (رؤيتك للـ Levels)
             $table->unsignedTinyInteger('level')->default(1);
-            $table->enum('type', ['root', 'module', 'submodule', 'app', 'subapp'])->default('module');
-
+            $table->enum('type', ['folder', 'app', 'mix'])->default('folder');
             // واجهة المستخدم (UI)
-            $table->string('icon')->nullable();
+            $table->string('icon')->default('o-folder');
             $table->string('route')->nullable();
             $table->integer('sort_order')->default(0);
 
             // الحالة وإعدادات الربط
             $table->boolean('is_active')->default(true);
             $table->json('settings')->nullable(); // هنا هنحط الـ Badges والـ Mapping
+            $table->string('permission_key')->nullable();
+            $table->json('metadata')->nullable();
             $table->timestamps();
         });
     }

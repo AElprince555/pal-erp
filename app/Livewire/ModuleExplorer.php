@@ -3,37 +3,51 @@
 namespace App\Livewire;
 
 use App\Models\Module;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class ModuleExplorer extends Component
 {
     public $path;
     public $currentUnit;
-    public $breadcrumbItems=[];
+    public $breadcrumbItems = [];
+    public $items = [];
+
     public function mount($path): void
     {
+        $this->path = $path;
         $fullCode = strtoupper(str_replace('/', '_', $path));
+
         $this->currentUnit = Module::where('code', $fullCode)->first();
         if (!$this->currentUnit) abort(404);
-        // تفكيك الكود لعمل الـ Breadcrumbs
-        // FIN_GL_JOU -> ['FIN', 'GL', 'JOU']
+
+        // 1. بناء مسار التنقل (Breadcrumbs)
         $breadcrumbs = explode('_', $this->currentUnit->code);
-        $codeToSearch ="";
+        $codeToSearch = "";
 
         foreach ($breadcrumbs as $breadcrumb) {
             $codeToSearch .= ($codeToSearch == "" ? "" : "_") . $breadcrumb;
-            $breadcrumb = Module::where('code', $codeToSearch)->select('code', 'name')->firstOrFail();
-            $this->breadcrumbItems[] = $breadcrumb;
+            $item = Module::where('code', $codeToSearch)->select('code', 'name', 'icon', 'type')->first();
+            if ($item) {
+                $this->breadcrumbItems[] = $item;
+            }
+        }
+
+        // 2. جلب الأبناء (فقط إذا كان الموديول folder أو mix)
+        if (in_array($this->currentUnit->type, ['folder', 'mix'])) {
+            $this->items = Module::where('parent_id', $this->currentUnit->id)
+                ->orderBy('sort_order')
+                ->get();
         }
     }
-    /**
-     * @return Factory|View|\Illuminate\View\View
-     */
-    public function render(): Factory|View|\Illuminate\View\View
+
+    public function render()
     {
-        return view('livewire.module-explorer')->layout('layouts.app',['breadcrumbItems' => $this->breadcrumbItems]);
+        // إذا كان النوع application، نخفي السايد بار ليعمل التطبيق بعرض الشاشة الكامل
+        $hideSidebar = strtolower(trim($this->currentUnit->type ?? '')) === 'app';
+        return view('livewire.module-explorer')
+            ->layout('layouts.app', [
+                'hideSidebar' => $hideSidebar,
+                'breadcrumbItems' => $this->breadcrumbItems
+            ]);
     }
 }

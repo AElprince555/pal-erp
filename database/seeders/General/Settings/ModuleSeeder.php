@@ -13,78 +13,116 @@ class ModuleSeeder extends Seeder
      */
     public function run(): void
     {
-        // تعطيل الحماية لمسح الجدول وبدء السيردر من جديد
+        // 1. تنظيف الجدول وإعادة ضبط الـ Auto-increment
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        Module::query()->truncate();
+        Module::truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // موديولات المستوى الأول (Level 1) - القطاعات الرئيسية لنظام palERP
+        // 2. موديولات المستوى الأول (القطاعات الثمانية الرئيسية لـ palERP)
         $modules = [
             [
                 'code' => 'GEN',
                 'name' => ['ar' => 'الإعدادات العامة', 'en' => 'General Settings'],
                 'description' => [
-                    'ar' => 'إدارة الإعدادات الأساسية للنظام، الصلاحيات، المستخدمين، والبيانات التعريفية للمؤسسة.',
-                    'en' => 'Management of core system settings, permissions, users, and organizational metadata.'
+                    'ar' => 'إدارة الإعدادات الأساسية، المستخدمين، الهيكل التنظيمي، والبيانات التعريفية.',
+                    'en' => 'Core settings, users, organizational structure, and metadata management.'
                 ],
-                'type' => 'module', // تم التعديل من root إلى module
-                'icon' => 'cog-6-tooth',
+                'type' => 'folder',
+                'icon' => 'o-cog-6-tooth',
                 'sort_order' => 1,
+                'permission_key' => 'gen',
+                'is_active' => true,
+            ],
+            [
+                'code' => 'CRM',
+                'name' => ['ar' => 'إدارة علاقات العملاء', 'en' => 'CRM'],
+                'description' => [
+                    'ar' => 'إدارة العملاء المحتملين، الفرص البيعية، متابعة الأنشطة، والولاء.',
+                    'en' => 'Leads management, opportunities, activity tracking, and customer loyalty.'
+                ],
+                'type' => 'folder',
+                'icon' => 'o-identification', // أيقونة الهوية التعريفية مناسبة للـ CRM
+                'sort_order' => 2,
+                'permission_key' => 'crm',
+                'is_active' => true,
             ],
             [
                 'code' => 'FIN',
                 'name' => ['ar' => 'الإدارة المالية', 'en' => 'Finance'],
                 'description' => [
-                    'ar' => 'النظام المالي المتكامل الذي يشمل الحسابات العامة، التدفقات النقدية، الضرائب، والأصول الثابتة.',
-                    'en' => 'Integrated financial system including General Ledger, Cash Flow, Taxes, and Fixed Assets.'
+                    'ar' => 'الحسابات العامة، التدفقات النقدية، الضرائب، والأصول الثابتة.',
+                    'en' => 'General Ledger, Cash Flow, Taxes, and Fixed Assets.'
                 ],
-                'type' => 'module',
-                'icon' => 'banknotes',
-                'sort_order' => 2,
+                'type' => 'folder',
+                'icon' => 'o-banknotes',
+                'sort_order' => 3,
+                'permission_key' => 'fin',
+                'is_active' => true,
             ],
             [
                 'code' => 'HR',
                 'name' => ['ar' => 'الموارد البشرية', 'en' => 'Human Resources'],
                 'description' => [
-                    'ar' => 'إدارة شؤون الموظفين، الرواتب، الحضور والانصراف، والتقييمات الوظيفية.',
-                    'en' => 'Employee management, payroll, time attendance, and performance appraisals.'
+                    'ar' => 'شؤون الموظفين، الرواتب، الحضور، والتقييمات الوظيفية.',
+                    'en' => 'Employee affairs, payroll, attendance, and appraisals.'
                 ],
-                'type' => 'module',
-                'icon' => 'users',
-                'sort_order' => 3,
+                'type' => 'folder',
+                'icon' => 'o-users',
+                'sort_order' => 4,
+                'permission_key' => 'hr',
+                'is_active' => true,
+            ],
+            [
+                'code' => 'PROJ',
+                'name' => ['ar' => 'إدارة المشاريع', 'en' => 'Project Management'],
+                'description' => [
+                    'ar' => 'إدارة دورة حياة المشاريع، المهام، التكاليف، والجداول الزمنية.',
+                    'en' => 'Project lifecycle, tasks, costing, and timelines.'
+                ],
+                'type' => 'folder',
+                'icon' => 'o-briefcase',
+                'sort_order' => 5,
+                'permission_key' => 'proj',
+                'is_active' => true,
             ],
             [
                 'code' => 'INV',
                 'name' => ['ar' => 'المخازن والمستودعات', 'en' => 'Inventory'],
                 'description' => [
-                    'ar' => 'إدارة المخزون، الأصناف، المستودعات، وعمليات الجرد والتحويلات المخزنية.',
-                    'en' => 'Inventory control, item management, warehouses, stocktaking, and internal transfers.'
+                    'ar' => 'إدارة المخزون، الأصناف، المستودعات، وعمليات الجرد.',
+                    'en' => 'Stock control, item management, and warehousing.'
                 ],
-                'type' => 'module',
-                'icon' => 'archive-box',
-                'sort_order' => 4,
+                'type' => 'folder',
+                'icon' => 'o-archive-box',
+                'sort_order' => 6,
+                'permission_key' => 'inv',
+                'is_active' => true,
             ],
             [
                 'code' => 'SAL',
-                'name' => ['ar' => 'المبيعات والعملاء', 'en' => 'Sales & CRM'],
+                'name' => ['ar' => 'المبيعات', 'en' => 'Sales'],
                 'description' => [
-                    'ar' => 'إدارة دورة المبيعات، عروض الأسعار، فواتير العملاء، وعلاقات العملاء.',
-                    'en' => 'Sales cycle management, quotations, customer invoicing, and CRM.'
+                    'ar' => 'دورة المبيعات، عروض الأسعار، وفواتير العملاء.',
+                    'en' => 'Sales cycle, quotations, and customer invoicing.'
                 ],
-                'type' => 'module',
-                'icon' => 'shopping-cart',
-                'sort_order' => 5,
+                'type' => 'folder',
+                'icon' => 'o-shopping-cart',
+                'sort_order' => 7,
+                'permission_key' => 'sal',
+                'is_active' => true,
             ],
             [
                 'code' => 'PUR',
                 'name' => ['ar' => 'المشتريات والموردين', 'en' => 'Purchasing'],
                 'description' => [
-                    'ar' => 'إدارة طلبات الشراء، أوامر الشراء، فواتير الموردين، وتقييم الموردين.',
-                    'en' => 'Management of purchase requests, purchase orders, vendor invoices, and supplier evaluation.'
+                    'ar' => 'طلبات الشراء، أوامر الشراء، وفواتير الموردين.',
+                    'en' => 'Purchase requests, orders, and vendor invoices.'
                 ],
-                'type' => 'module',
-                'icon' => 'shopping-bag',
-                'sort_order' => 6,
+                'type' => 'folder',
+                'icon' => 'o-shopping-bag',
+                'sort_order' => 8,
+                'permission_key' => 'pur',
+                'is_active' => true,
             ],
         ];
 
