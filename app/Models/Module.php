@@ -57,25 +57,32 @@ class Module extends Model
     public static function getBreadcrumbsByCode($fullCode)
     {
         $locale = app()->getLocale();
-        $cacheKey = "bc_tree_v21_" . md5($fullCode) . "_" . $locale;
+        $cacheKey = "bc_tree_v27_" . md5($fullCode) . "_" . $locale;
 
-        return Cache::remember($cacheKey, 86400, function () use ($fullCode) {
-            $parts = explode('_', $fullCode);
+        return \Illuminate\Support\Facades\Cache::remember($cacheKey, 86400, function () use ($fullCode) {
+            $normalizedCode = str_replace('_', '-', $fullCode);
+            $parts = explode('-', $normalizedCode);
             $codes = []; $temp = "";
+
             foreach ($parts as $part) {
-                $temp .= ($temp == "" ? "" : "_") . $part;
+                $temp .= ($temp == "" ? "" : "-") . $part;
                 $codes[] = $temp;
+                $codes[] = str_replace('-', '_', $temp);
             }
 
             return self::whereIn('code', $codes)
-                ->select(['code', 'name', 'icon'])
-                ->orderByRaw('LENGTH(code) ASC')
+                ->select(['id', 'code', 'name', 'icon'])
                 ->get()
+                ->sortBy(fn($m) => strlen($m->code))
                 ->map(fn($m) => [
                     'code' => $m->code,
                     'name' => (string) $m->name,
-                    'icon' => $m->icon
-                ])->toArray();
+                    'icon' => $m->icon,
+                    // توليد الرابط النظيف بالسلاش
+                    'url'  => '/' . strtolower(str_replace(['-', '_'], '/', $m->code))
+                ])
+                ->values()
+                ->toArray();
         });
     }
     /**

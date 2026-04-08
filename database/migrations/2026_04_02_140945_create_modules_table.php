@@ -22,7 +22,8 @@ return new class extends Migration
                 ->restrictOnDelete();  // يمنع حذف الأب لو لسه عنده أبناء (أمان عالي)
 
             // الكود التعريفي (مثل: FIN_GL)
-            $table->index('code')->unique();
+            $table->string('code')->unique();
+            $table->index('code');
 
             // الاسم والوصف (JSON لدعم اللغات)
             $table->json('name');

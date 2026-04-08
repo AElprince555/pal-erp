@@ -1,105 +1,91 @@
-<div class="space-y-8 animate-fade-in-up relative">
+<div class="space-y-8 animate-fade-in-up relative px-2 {{ app()->getLocale() == 'ar' ? 'font-arabic' : 'font-sans' }}" wire:key="explorer-{{ $currentUnit->id }}">
 
-    {{-- 1. الحل الأول: مؤشر تحميل احترافي (يظهر فقط عند جلب البيانات) --}}
-    <div wire:loading.delay class="absolute inset-0 z-[50] bg-base-100/40 backdrop-blur-[1px] flex items-center justify-center rounded-[2rem]">
-        <div class="flex flex-col items-center gap-3 p-6 bg-base-100 shadow-xl border border-base-200 rounded-2xl">
-            <span class="loading loading-spinner loading-lg text-primary"></span>
-            <span class="text-xs font-black tracking-widest uppercase text-primary animate-pulse">Syncing Data...</span>
-        </div>
-    </div>
+    @php $isRtl = app()->getLocale() == 'ar'; @endphp
 
     {{-- Header Section --}}
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-base-100 p-6 rounded-[2rem] border border-base-200 shadow-sm relative overflow-hidden">
-        <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-            @php
-                $hIcon = str_replace(['heroicon-', 'o-'], '', $currentUnit->icon ?? 'squares-2x2');
-                $hIcon = str_replace(['magnifying-glascircle', 'bar3-bottom-left'], ['magnifying-glass-circle', 'bars-3-bottom-left'], $hIcon);
-            @endphp
-            <x-dynamic-component :component="'heroicon-o-' . $hIcon" class="size-32" />
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 bg-base-100 p-10 rounded-[3rem] border border-base-200 shadow-sm relative overflow-hidden group">
+        @php
+            $hIconName = str_replace(['heroicon-', 'o-', 's-'], '', $currentUnit->icon ?? 'squares-2x2');
+        @endphp
+        <div class="absolute top-[-20%] {{ $isRtl ? 'left-[-5%]' : 'right-[-5%]' }} opacity-[0.03] pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+            <x-dynamic-component :component="'heroicon-o-' . $hIconName" class="size-64" />
         </div>
-
-        <div class="relative z-10">
-            <h1 class="text-4xl font-black tracking-tighter text-base-content flex items-center gap-4">
-                <div class="p-3 bg-primary/10 rounded-2xl text-primary shadow-inner">
-                    <x-dynamic-component :component="'heroicon-o-' . $hIcon" class="size-10" />
-                </div>
-                {{ $currentUnit->name }}
-            </h1>
-            <p class="text-base-content/50 mt-2 font-medium ml-1">{{ $currentUnit->description }}</p>
-        </div>
-
-        <div class="flex gap-2 relative z-10">
-             <span class="badge badge-primary badge-lg gap-2 p-4 font-bold uppercase tracking-widest text-xs">
-                {{-- نقطة تنبض تشير إلى أن النظام متصل ومستعد --}}
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                </span>
-                Live Module
-             </span>
+        <div class="relative z-10 flex flex-col md:flex-row items-center gap-8 text-center md:text-start">
+            <div class="p-6 bg-primary/5 rounded-[2rem] text-primary shadow-inner group-hover:rotate-12 transition-transform duration-500">
+                <x-dynamic-component :component="'heroicon-o-' . $hIconName" class="size-14" />
+            </div>
+            <div>
+                <h1 class="text-5xl font-black tracking-tighter text-base-content italic uppercase {{ $isRtl ? 'tracking-normal' : '' }}">
+                    {{ $currentUnit->name }}
+                </h1>
+                <p class="text-base-content/40 mt-3 font-medium text-lg max-w-md">{{ $currentUnit->description }}</p>
+            </div>
         </div>
     </div>
 
-    {{-- Dashboard Content --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-        {{-- Left: Quick Actions --}}
-        <div class="lg:col-span-1 space-y-4">
-            <div class="flex justify-between items-center px-2">
-                <h3 class="text-xl font-black uppercase tracking-widest text-base-content/30 flex items-center gap-2">
-                    <x-heroicon-o-cursor-arrow-ripple class="size-5" />
-                    Quick Actions
-                </h3>
-                {{-- مؤشر صغير بجانب العنوان عند التحميل --}}
-                <span wire:loading class="loading loading-ring loading-xs text-primary"></span>
-            </div>
-
-            {{-- داخل قائمة Quick Actions في ملف module-explorer.blade.php --}}
-            <div class="flex flex-col gap-2">
-                @foreach($items as $item)
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        {{-- Quick Actions --}}
+        <div class="lg:col-span-1 space-y-6">
+            <h3 class="text-xs font-black uppercase tracking-[0.4em] text-base-content/20 px-4 flex items-center gap-3">
+                <x-heroicon-o-cursor-arrow-ripple class="size-4" />
+                {{ __('app_root::global.quick_actions') }}
+            </h3>
+            <div class="flex flex-col gap-3">
+                @forelse($items as $item)
                     @php
-                        $itemUrl = "/" . strtolower(str_replace('_', '/', $item->code));
+                        $itemObj = (object) $item;
+                        $itemUrl = url('/') . '/' . strtolower(str_replace(['-', '_'], '/', $itemObj->code));
+                        $itemIcon = str_replace(['heroicon-', 'o-'], '', $itemObj->icon ?? 'chevron-right');
                     @endphp
-
-                    {{-- إضافة .hover هنا تجعل Livewire يسحب بيانات الصفحة التالية فور وقوف الماوس عليها --}}
-                    <a href="{{ $itemUrl }}"
-                       wire:navigate.hover
-                       class="group flex items-center justify-between p-4 bg-base-100 hover:bg-primary hover:text-primary-content border border-base-200 rounded-2xl transition-all duration-300">
-
-                        <div class="flex items-center gap-4">
-                            <span class="font-bold tracking-tight">{{ $item->name }}</span>
+                    <a href="{{ $itemUrl }}" wire:navigate.hover class="group relative flex items-center justify-between p-5 bg-base-100 hover:bg-primary border border-base-200 rounded-[1.5rem] transition-all duration-500 hover:-translate-y-1">
+                        <div class="flex items-center gap-5">
+                            <div class="size-10 rounded-xl bg-base-200 group-hover:bg-white/20 flex items-center justify-center transition-colors">
+                                <x-dynamic-component :component="'heroicon-o-' . $itemIcon" class="size-5 group-hover:text-white" />
+                            </div>
+                            <div class="flex flex-col text-start">
+                                <span class="font-black text-sm uppercase tracking-tight group-hover:text-white transition-colors italic {{ $isRtl ? 'tracking-normal' : '' }}">
+                                    {{ $itemObj->name }}
+                                </span>
+                                <span class="text-[9px] font-medium opacity-30 group-hover:opacity-60 group-hover:text-white uppercase tracking-widest italic transition-colors">
+                                    {{ __('app_root::global.launch_module') }}
+                                </span>
+                            </div>
                         </div>
-                        <x-heroicon-o-chevron-right class="size-5 opacity-0 group-hover:opacity-100 transition-all" />
+                        <x-dynamic-component :component="$isRtl ? 'heroicon-o-arrow-up-left' : 'heroicon-o-arrow-up-right'" class="size-4 opacity-0 group-hover:opacity-100 transition-all group-hover:text-white" />
                     </a>
-                @endforeach
+                @empty
+                    <div class="p-10 text-center opacity-20 italic text-xs border-2 border-dashed border-base-300 rounded-[2rem]">
+                        {{ __('app_root::global.no_results') }}
+                    </div>
+                @endforelse
             </div>
         </div>
 
-        {{-- Right: Activity Feed --}}
-        <div class="lg:col-span-2 bg-base-100 rounded-[2rem] border border-base-200 shadow-sm p-8 relative">
-            <h3 class="text-xl font-black uppercase tracking-widest text-base-content/30 mb-8 flex items-center gap-2">
-                <x-heroicon-o-bolt class="size-5" />
-                Module Health
+        {{-- Technical Health --}}
+        <div class="lg:col-span-2 bg-base-100 rounded-[3rem] border border-base-200 p-10 relative overflow-hidden">
+            <h3 class="text-[10px] font-black uppercase tracking-[0.4em] text-base-content/20 mb-10 flex items-center gap-3">
+                <x-heroicon-o-bolt class="size-4" />
+                {{ __('app_root::global.technical_health') }}
             </h3>
-
-            <div class="flex flex-col gap-6">
-                <div class="flex gap-4 p-4 bg-success/5 rounded-2xl border border-success/10">
-                    <div class="size-10 rounded-full bg-success/10 text-success flex items-center justify-center shrink-0">
-                        <x-heroicon-o-check-circle class="size-6" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {{-- Optimized Engine --}}
+                <div class="flex flex-col gap-4 p-8 bg-emerald-50/30 rounded-[2.5rem] border border-emerald-100/50 group hover:bg-emerald-500 transition-all duration-500">
+                    <div class="size-12 rounded-2xl bg-white text-emerald-500 flex items-center justify-center shadow-sm">
+                        <x-heroicon-o-check-circle class="size-7" />
                     </div>
-                    <div>
-                        <p class="font-bold uppercase tracking-tight text-success">Optimized Rendering</p>
-                        <p class="text-xs opacity-60">This module is using the latest cache-v21 logic for maximum speed.</p>
+                    <div class="text-start">
+                        <p class="font-black uppercase tracking-widest text-[11px] text-emerald-600 group-hover:text-white">{{ __('app_root::global.optimized_engine') }}</p>
+                        <p class="text-[10px] opacity-60 mt-2 leading-relaxed group-hover:text-white/80">{{ __('app_root::global.rendering_speed_msg') }}</p>
                     </div>
                 </div>
-
-                <div class="flex gap-4 p-4 bg-info/5 rounded-2xl border border-info/10">
-                    <div class="size-10 rounded-full bg-info/10 text-info flex items-center justify-center shrink-0">
-                        <x-heroicon-o-information-circle class="size-6" />
+                {{-- Live Prefetch --}}
+                <div class="flex flex-col gap-4 p-8 bg-blue-50/30 rounded-[2.5rem] border border-blue-100/50 group hover:bg-blue-500 transition-all duration-500">
+                    <div class="size-12 rounded-2xl bg-white text-blue-500 flex items-center justify-center shadow-sm">
+                        <x-heroicon-o-information-circle class="size-7" />
                     </div>
-                    <div>
-                        <p class="font-bold uppercase tracking-tight text-info">Live Navigation</p>
-                        <p class="text-xs opacity-60 font-medium">Internal links are pre-fetched to ensure a zero-lag experience.</p>
+                    <div class="text-start">
+                        <p class="font-black uppercase tracking-widest text-[11px] text-blue-600 group-hover:text-white">{{ __('app_root::global.live_prefetch') }}</p>
+                        <p class="text-[10px] opacity-60 mt-2 leading-relaxed group-hover:text-white/80">{{ __('app_root::global.prefetch_msg') }}</p>
                     </div>
                 </div>
             </div>

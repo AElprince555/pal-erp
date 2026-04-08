@@ -16,6 +16,7 @@
         "livewire/livewire": "^4.0",
         "livewire/volt": "^1.7.0",
         "maatwebsite/excel": "^3.1",
+        "nnjeim/world": "^1.1",
         "nwidart/laravel-modules": "^13.0",
         "spatie/laravel-activitylog": "^5.0",
         "spatie/laravel-pdf": "^2.4",
@@ -38,7 +39,10 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "Modules\\General\\": "Modules/General/app/",
+            "Modules\\General\\Database\\Factories\\": "Modules/General/database/factories/",
+            "Modules\\General\\Database\\Seeders\\": "Modules/General/database/seeders/"
         }
     },
     "autoload-dev": {
